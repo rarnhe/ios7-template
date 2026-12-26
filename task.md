@@ -7,6 +7,14 @@
 
 2. **文件层级设计：扁平职责分层 + “架构即测试”**
    - `src/` 各 TS 分层（`port`、`core`、`shared`、`adapter`、`host`）严格单层扁平、按职责命名，`src/host/` 严格收敛为 [node.ts](file:///home/antigravity/rarnhe/windows11-ios7-transfer/src/host/node.ts)、[ios7.ts](file:///home/antigravity/rarnhe/windows11-ios7-transfer/src/host/ios7.ts)、[wsh.ts](file:///home/antigravity/rarnhe/windows11-ios7-transfer/src/host/wsh.ts)、[wsh_legacy.js](file:///home/antigravity/rarnhe/windows11-ios7-transfer/src/host/wsh_legacy.js) 四个入口，`dist/` 扁平无子目录。
+     | 目录 | 允许依赖 | 严禁依赖 |
+| --- | --- | --- |
+| shared | 无（纯标准库） | 其它所有目录 |
+| port | shared（及少量 core 领域模型） | adapter, native, host |
+| core | port, shared | adapter, native, host |
+| native | shared（及平台原生 API） | core, port, host |
+| adapter | port, shared, native（及外部库） | host（尽量不直接依赖 core 实现） |
+| host | 全部（仅用于组装与启动） | — |
    - [tests/architecture.ts](file:///home/antigravity/rarnhe/windows11-ios7-transfer/tests/architecture.ts) 与 [build.ts](file:///home/antigravity/rarnhe/windows11-ios7-transfer/build.ts) 将目录层级、文件命名、UTF-16LE `.reg` BOM 以及 `acorn` ES3/ES5 AST 扫描固化为自动化门禁，防止架构随迭代腐化。
 
 3. **守护进程与越狱原生五件套协同**
