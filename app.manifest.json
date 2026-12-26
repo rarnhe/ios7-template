@@ -1,0 +1,19 @@
+{
+  "name": "ios7-template",
+  "displayName": "AppShell",
+  "version": "1.0.0",
+  "description": "Hexagonal iOS 7 (Objective-C + JavaScriptCore ES5) and Node.js application template",
+  "bundleId": "com.local.appshell",
+  "daemonName": "appshelld",
+  "daemonLabel": "com.local.appshelld",
+  "tweakName": "AppShellToggle",
+  "notifyPrefix": "com.local.appshell",
+  "runtimeDir": "/var/mobile/Library/AppShell",
+  "defaultPort": 8787,
+  "defaultTitle": "AppShell",
+  "minIosVersion": "7.0",
+  "sdkVersion": "11.4",
+  "archs": "arm64",
+  "jsBundleName": "app_ios7.js",
+  "tccServices": []
+}

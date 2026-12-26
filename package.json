@@ -1,0 +1,35 @@
+{
+  "name": "ios7-template",
+  "version": "1.0.0",
+  "description": "Hexagonal iOS 7 (Objective-C + JavaScriptCore ES5) and Node.js application template",
+  "private": true,
+  "type": "module",
+  "main": "src/host/node.ts",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "sync:manifest": "node scripts/sync-manifest.ts",
+    "check:manifest": "node scripts/sync-manifest.ts --check",
+    "build": "node build.ts",
+    "build:ios7": "node scripts/build-ios7.ts",
+    "deploy:js": "node scripts/deploy-js.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/run.ts",
+    "start": "node src/host/node.ts"
+  },
+  "keywords": [
+    "ios7",
+    "javascriptcore",
+    "objective-c",
+    "theos",
+    "hexagonal-architecture",
+    "template"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "acorn": "^8.14.1",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AppShell · iOS 7 Template</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: #efeff4;
+      color: #1c1c1e;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #d1d1d6;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    .meta { color: #6c6c70; font-size: 13px; }
+    .row { margin-top: 10px; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #c7c7cc;
+      border-radius: 6px;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    button {
+      background: #007aff;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.danger { background: #ff3b30; padding: 5px 10px; font-size: 12px; }
+    ul { list-style: none; padding: 0; margin: 8px 0 0; }
+    li {
+      border-top: 1px solid #e5e5ea;
+      padding: 8px 0;
+      overflow: hidden;
+    }
+    li:first-child { border-top: none; }
+    .item-name { font-weight: 600; word-break: break-all; }
+    .item-meta { font-size: 12px; color: #8e8e93; }
+    .item-actions { float: right; }
+    .status { font-size: 13px; color: #3a3a3c; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1 id="app-title">AppShell</h1>
+      <div class="meta" id="health-meta">Connecting...</div>
+    </div>
+
+    <div class="card">
+      <div><strong>Create / Upload Item</strong></div>
+      <div class="row">
+        <input id="item-name" type="text" placeholder="example.txt" value="hello.txt">
+        <textarea id="item-body" rows="3" placeholder="Content...">Hello from iOS 7 JSC ES5!</textarea>
+        <button id="btn-save" type="button">Save Item</button>
+        <div class="status" id="status-text"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div><strong>Stored Items</strong></div>
+      <ul id="items-list"></ul>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function request(method, url, body, cb) {
+        var xhr = new XMLHttpRequest();
+        xhr.open(method, url, true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) return;
+          var parsed = null;
+          try {
+            parsed = JSON.parse(xhr.responseText || '{}');
+          } catch (_e) {
+            parsed = { raw: xhr.responseText };
+          }
+          cb(xhr.status, parsed);
+        };
+        if (typeof body === 'string') {
+          xhr.setRequestHeader('Content-Type', 'text/plain; charset=utf-8');
+          xhr.send(body);
+        } else {
+          xhr.send();
+        }
+      }
+
+      function refreshHealth() {
+        request('GET', '/api/health', null, function (status, data) {
+          if (status === 200 && data && data.ok) {
+            byId('app-title').textContent = data.appName + ' v' + data.version;
+            byId('health-meta').textContent =
+              'Host: ' + data.host + ' | Base: ' + data.baseDir + ' | Items: ' + data.itemCount;
+          } else {
+            byId('health-meta').textContent = 'Health check failed (HTTP ' + status + ')';
+          }
+        });
+      }
+
+      function refreshItems() {
+        request('GET', '/api/items', null, function (status, data) {
+          var list = byId('items-list');
+          list.innerHTML = '';
+          if (status !== 200 || !data || !data.items || !data.items.length) {
+            var empty = document.createElement('li');
+            empty.className = 'meta';
+            empty.textContent = 'No items yet.';
+            list.appendChild(empty);
+            return;
+          }
+          for (var i = 0; i < data.items.length; i++) {
+            (function (item) {
+              var li = document.createElement('li');
+              var actions = document.createElement('span');
+              actions.className = 'item-actions';
+
+              var delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'danger';
+              delBtn.textContent = 'Delete';
+              delBtn.onclick = function () {
+                request('DELETE', '/api/items?name=' + encodeURIComponent(item.name), null, function () {
+                  refreshAll();
+                });
+              };
+              actions.appendChild(delBtn);
+
+              var title = document.createElement('div');
+              title.className = 'item-name';
+              title.textContent = item.name;
+
+              var meta = document.createElement('div');
+              meta.className = 'item-meta';
+              meta.textContent = item.size + ' bytes';
+
+              li.appendChild(actions);
+              li.appendChild(title);
+              li.appendChild(meta);
+              list.appendChild(li);
+            })(data.items[i]);
+          }
+        });
+      }
+
+      function refreshAll() {
+        refreshHealth();
+        refreshItems();
+      }
+
+      byId('btn-save').onclick = function () {
+        var name = (byId('item-name').value || '').replace(/^\s+|\s+$/g, '');
+        var body = byId('item-body').value || '';
+        if (!name) {
+          byId('status-text').textContent = 'Please enter a file name.';
+          return;
+        }
+        request('POST', '/api/items?name=' + encodeURIComponent(name), body, function (status, data) {
+          if (status === 200 && data && data.ok) {
+            byId('status-text').textContent = 'Saved ' + data.name;
+            refreshAll();
+          } else {
+            byId('status-text').textContent = 'Save failed (HTTP ' + status + ')';
+          }
+        });
+      };
+
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>
