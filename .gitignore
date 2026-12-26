@@ -155,3 +155,14 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# iOS 7 / Theos template artifacts
+.theos-cache/
+.theos/
+packages/
+obj/
+*.deb
+*.ipa
+test_report.md
+.DS_Store
+
